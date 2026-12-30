@@ -5,4 +5,4 @@ set -euo pipefail
 
 curl -sS --fail-with-body -G "https://api.piloterr.com/v2/franceinfo/article" \
   -H "x-api-key: ${PILOTERR_API_KEY}" \
-  --data-urlencode query=https://www.franceinfo.fr/monde/iran/crise-dans-le-detroit-d-ormuz/
+  --data-urlencode query=https://www.franceinfo.fr/monde/cuba/temoignages-j-en-tremble-encore-ces-habitants-de-la-havane-racontent-les-frappes-americaines_8347124.html

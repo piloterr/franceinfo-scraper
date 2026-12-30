@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://www.franceinfo.fr/monde/iran/crise-dans-le-detroit-d-ormuz/")
+	params.Set("query", "https://www.franceinfo.fr/monde/cuba/temoignages-j-en-tremble-encore-ces-habitants-de-la-havane-racontent-les-frappes-americaines_8347124.html")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/franceinfo/article?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))

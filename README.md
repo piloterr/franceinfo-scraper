@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="France Info Scraper API by Piloterr – scrape France Info data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=franceinfo-scraper"><img src="images/banner.png" alt="France Info Scraper API by Piloterr – scrape France Info data as JSON" width="100%"></a>
 </p>
 
 # France Info Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=franceinfo-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr France Info Scraper API** lets you extract public data from France Info as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **France Info Article API** — Read one France Info story: headline, byline, timestamps, and paragraphs.
-- **France Info Search API** — List France Info stories from the front page, a section URL, or a keyword.
+- **France Info Article API** — Read a France Info article from its URL as JSON: headline, summary, authors, dates, section and body paragraphs, to archive French news.
+- **France Info Search API** — List France Info headlines and links from the home page or a section page, filtered by keyword, to monitor French news coverage.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [France Info Article API](#france-info-article-api) | `/v2/franceinfo/article` | 100 | Read one France Info story |
-| [France Info Search API](#france-info-search-api) | `/v2/franceinfo/search` | 100 | List France Info stories from the front page, a section URL, or a keyword. |
+| [France Info Article API](#france-info-article-api) | `/v2/franceinfo/article` | 100 | Read a France Info article from its URL as JSON |
+| [France Info Search API](#france-info-search-api) | `/v2/franceinfo/search` | 100 | List France Info headlines and links from the home page or a section page, filtered by keyword, to monitor French news coverage. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=franceinfo-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## France Info Article API
 
-Read one France Info story: headline, byline, timestamps, and paragraphs.
+Read a France Info article from its URL as JSON: headline, summary, authors, dates, section and body paragraphs, to archive French news.
 
 `GET | POST https://api.piloterr.com/v2/franceinfo/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one France Info story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | France Info article URL from search. |
+| `query` | string | ✅ | Full URL of a franceinfo.fr article, or its path starting with a slash, such as a url value returned by France Info Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/franceinfo/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.franceinfo.fr/monde/iran/crise-dans-le-detroit-d-ormuz/",
+        "query": "https://www.franceinfo.fr/monde/cuba/temoignages-j-en-tremble-encore-ces-habitants-de-la-havane-racontent-les-frappes-americaines_8347124.html",
     },
     timeout=120,
 )
@@ -84,12 +84,17 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type FranceInfoArticle = {
   url?: string;
   title?: string;
+  authors?: string[];
+  section?: string;
+  image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
+  published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.franceinfo.fr/monde/iran/crise-dans-le-detroit-d-ormuz/",
+  "query": "https://www.franceinfo.fr/monde/cuba/temoignages-j-en-tremble-encore-ces-habitants-de-la-havane-racontent-les-frappes-americaines_8347124.html",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/franceinfo/article?${params}`, {
@@ -110,7 +115,7 @@ POST https://api.piloterr.com/v2/franceinfo/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.franceinfo.fr/monde/iran/crise-dans-le-detroit-d-ormuz/"}
+{"query": "https://www.franceinfo.fr/monde/cuba/temoignages-j-en-tremble-encore-ces-habitants-de-la-havane-racontent-les-frappes-americaines_8347124.html"}
 ```
 </details>
 
@@ -120,13 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.franceinfo.fr/monde/iran/crise-dans-le-detroit-d-ormuz/",
-  "title": "Blocage du détroit d’Ormuz : Iran, guerre au Moyen-Orient et menace sur le pétrole mondial",
-  "paragraphs": [
-    "Activez les notifications franceinfo et ne manquez rien de l’actualité",
-    "Vous pouvez changer d’avis à tout moment dans les réglages de votre navigateur."
+  "url": "https://www.franceinfo.fr/monde/cuba/une-installation-militaire-et-un-chantier-naval-vises-par-des-chasseurs-f-35-ce-que-l-on-sait-des-fr…",
+  "title": "Une installation militaire et un chantier naval visés par des chasseurs F-35… Ce que l'on sait des frappes américaines menées sur Cuba",
+  "authors": [
+    "example"
   ],
-  "description": "Suivez l'actualité de la crise du détroit d'Ormuz : blocage maritime, tensions entre l'Iran et les États-Unis, guerre au Moyen-Orient, fl…"
+  "section": "Monde",
+  "image_url": "https://www.franceinfo.fr/pictures/GZAU5DkwgIKdYK17t6zYHbgqOy4/1200x675/2026/12/28/6b32225f44ed3407664825.jpg",
+  "paragraphs": [
+    "Le président cubain, Miguel Diaz-Canel, a dénoncé, lundi, quelques heures après les frappes, une attaque \"lâche\" et a averti que ses forc…",
+    "La rumeur d'une attaque américaine imminente sur l'île caribéenne courait depuis plusieurs jours . Le président américain Donald Trump a …"
+  ],
+  "updated_at": "2026-12-28T14:04:20+01:00",
+  "description": "Le président cubain, Miguel Diaz-Canel, a dénoncé, lundi, quelques heures après les frappes, une attaque \"lâche\" et a averti que ses forc…",
+  "published_at": "2026-12-28T10:55:26+01:00"
 }
 ```
 
@@ -134,14 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names of the authors, when the page credits them. |
+| `section` | string | Editorial section of the piece, such as Monde, when present. |
+| `image_url` | string | URL of the main image, when present. |
+| `paragraphs` | string[] | Text blocks of the page in reading order, one string per paragraph. They can include account prompts and headlines of linked stories. |
+| `updated_at` | string | Date and time of the last update in ISO 8601 form, when present. |
+| `description` | string | Short summary published with the article, when present. |
+| `published_at` | string | Publication date and time in ISO 8601 form, when present. |
 
 ## France Info Search API
 
-List France Info stories from the front page, a section URL, or a keyword.
+List France Info headlines and links from the home page or a section page, filtered by keyword, to monitor French news coverage.
 
 `GET | POST https://api.piloterr.com/v2/franceinfo/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -149,8 +166,8 @@ List France Info stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a France Info URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Keyword matched against the headlines of the France Info home page, or a full franceinfo.fr URL whose article links you want. Leave empty for the home page. Several words must all appear in the headline. |
+| `page` | number | — | Page of the result list, starting at 1, with 20 links per page. |
 
 ### Python example
 
@@ -163,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/franceinfo/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.franceinfo.fr",
+        "query": "Cuba",
     },
     timeout=120,
 )
@@ -191,7 +208,7 @@ type FranceInfoSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.franceinfo.fr",
+  "query": "Cuba",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/franceinfo/search?${params}`, {
@@ -212,7 +229,7 @@ POST https://api.piloterr.com/v2/franceinfo/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.franceinfo.fr"}
+{"query": "Cuba"}
 ```
 </details>
 
@@ -224,16 +241,20 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.franceinfo.fr/monde/iran/crise-dans-le-detroit-d-ormuz/",
-      "title": "Crise dans le détroit d'Ormuz"
+      "url": "https://www.franceinfo.fr/monde/cuba/les-etats-unis-ont-lance-une-frappe-de-precision-contre-cuba-annonce-donald-trump_8346746.html",
+      "title": "Frappes américaines sur Cuba"
+    },
+    {
+      "url": "https://www.franceinfo.fr/monde/cuba/temoignages-j-en-tremble-encore-ces-habitants-de-la-havane-racontent-les-frappes-americaines_8347124…",
+      "title": "Témoignages \"J'en tremble encore\" : ces habitants de La Havane racontent les frappes américaines à Cuba"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 20,
-    "total_pages": 2,
-    "total_results": 40
+    "per_page": 9,
+    "total_pages": 1,
+    "total_results": 9
   }
 }
 ```
@@ -242,10 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Links found on the page. Each has title (headline), url (article address) and, when the link holds a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (links returned), total_results, total_pages and next (null for this endpoint). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -279,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — France Info plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — France Info plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=franceinfo-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -295,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/franceinfo/article` **100**, `/v2/franceinfo/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/franceinfo/article` **100**, `/v2/franceinfo/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=franceinfo-scraper) for plans.
 
 ### What data does the France Info API return?
 
-Each endpoint returns structured JSON: **France Info Article** — `url`, `title`, `paragraphs`, `description`; **France Info Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **France Info Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **France Info Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate France Info results?
 
@@ -338,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=franceinfo-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=franceinfo-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=franceinfo-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=franceinfo-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>France Info is a trademark of its respective owner. This repository is not affiliated with or endorsed by France Info. Examples are released under the MIT license.</sub>
